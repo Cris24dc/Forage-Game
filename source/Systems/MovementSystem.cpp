@@ -16,6 +16,8 @@ namespace Systems {
                 auto& transform = registry.getComponent<Components::Transform>(e);
 
                 glm::vec2 direction(0.0f, 0.0f);
+                input.speed = 200.0f;
+                anim.frameDuration = 0.2f;
 
                 if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
                     direction.y += 1.0f;
@@ -32,6 +34,10 @@ namespace Systems {
                 if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
                     direction.x += 1.0f;
                     anim.currentDirection = Components::direction::Right;
+                }
+                if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
+                    input.speed *= 1.5f;
+                    anim.frameDuration = 0.1f;
                 }
 
                 if (glm::length(direction) > 0.0f) {

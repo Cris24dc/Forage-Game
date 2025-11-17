@@ -21,11 +21,18 @@ namespace Systems {
                 glm::mat4 model = glm::mat4(1.0f);
                 model = glm::translate(model, glm::vec3(transform.position, 0.0f));
                 model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
-                glm::vec2 finalScale = transform.scale;
+
+                float frameWidth = static_cast<float>(sprite.texture->getWidth() / sprite.columns);
+                float frameHeight = static_cast<float>(sprite.texture->getHeight() / sprite.rows);
+
+                glm::vec2 finalSize = glm::vec2(
+                    frameWidth * transform.scale.x,
+                    frameHeight * transform.scale.y
+                );
                 if (sprite.flipX) {
-                    finalScale.x *= -1.0f;
+                    finalSize.x *= -1.0f;
                 }
-                model = glm::scale(model, glm::vec3(finalScale, 1.0f));
+                model = glm::scale(model, glm::vec3(finalSize, 1.0f));
                 
                 glUniformMatrix4fv(glGetUniformLocation(_shader->getProgramID(), "uModel"), 1, GL_FALSE, glm::value_ptr(model));
                 glUniform3f(glGetUniformLocation(_shader->getProgramID(), "uColorTint"), sprite.color.r, sprite.color.g, sprite.color.b);

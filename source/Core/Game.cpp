@@ -28,21 +28,19 @@ namespace Core {
         // tree
         ECS::Entity tree = _registry->CreateEntity();
         _registry->addComponent<Components::Transform>(tree, Components::Transform{
-            .position = {500.0f, 500.0f},
-            .scale = {200.0f, 200.0f}
+            .position = {500.0f, 500.0f}
         });
         _registry->addComponent<Components::Sprite>(tree, Components::Sprite{ 
             .texture = treeTexture,
             .rows = 1,
             .columns = 5,
-            .currentColumn = 4
+            .currentColumn = 3
         });
 
         // tree
         ECS::Entity chicken = _registry->CreateEntity();
         _registry->addComponent<Components::Transform>(chicken, Components::Transform{
-            .position = {500.0f, 100.0f},
-            .scale = {75.0f, 75.0f}
+            .position = {500.0f, 100.0f}
         });
         _registry->addComponent<Components::Sprite>(chicken, Components::Sprite{});
         _registry->addComponent<Components::Animation>(chicken, Components::Animation{
@@ -59,8 +57,7 @@ namespace Core {
         // player
         ECS::Entity player = _registry->CreateEntity();
         _registry->addComponent<Components::Transform>(player, Components::Transform{
-            .position = {100.0f, 100.0f},
-            .scale = {200.0f, 200.0f}
+            .position = {100.0f, 100.0f}
         });
         _registry->addComponent<Components::Sprite>(player, Components::Sprite{});
         _registry->addComponent<Components::Animation>(player, Components::Animation{
