@@ -15,9 +15,9 @@ namespace Systems {
             if (registry.hasComponent<Components::Transform>(e) && registry.hasComponent<Components::Sprite>(e)) {
                 auto& transform = registry.getComponent<Components::Transform>(e);
                 auto& sprite = registry.getComponent<Components::Sprite>(e);
+                sprite.updateUVs();
 
-
-
+                // model matrix and uniform variables
                 glm::mat4 model = glm::mat4(1.0f);
                 model = glm::translate(model, glm::vec3(transform.position, 0.0f));
                 model = glm::rotate(model, glm::radians(transform.rotation), glm::vec3(0.0f, 0.0f, 1.0f));
@@ -35,8 +35,7 @@ namespace Systems {
                 sprite.texture->bind(GL_TEXTURE0);
                 glUniform1i(glGetUniformLocation(_shader->getProgramID(), "uTexture"), 0);
 
-
-
+                // draw
                 _quadMesh->draw();
             }
         }
