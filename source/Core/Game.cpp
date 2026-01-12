@@ -1,4 +1,5 @@
 #include <Core/Game.h>
+#include <Core/GameplayScene.h>
 #include <Components/Components.h>
 #include <Graphics/Texture.h>
 #include <Graphics/Window.h>
@@ -11,7 +12,9 @@ namespace Core {
       _animationSystem(std::make_unique<Systems::AnimationSystem>()),
       _movementSystem(std::make_unique<Systems::MovementSystem>()),
       _timer(std::make_unique<Timer>()),
-      _registry(std::make_unique<ECS::Registry>())
+      _registry(std::make_unique<ECS::Registry>()),
+      _assetManager(std::make_unique<Core::AssetManager>()),
+        _currentScene(std::make_unique<GameplayScene>())
     {
         // add components to registry
         _registry->registerComponent<Components::Transform>();
@@ -20,62 +23,10 @@ namespace Core {
         _registry->registerComponent<Components::PlayerInput>();
 
         // textures
-        auto idleTexture = std::make_shared<Graphics::Texture>("assets/textures/Player/Idle.png");
-        auto walkTexture = std::make_shared<Graphics::Texture>("assets/textures/Player/Walk.png");
-        auto treeTexture = std::make_shared<Graphics::Texture>("assets/textures/Objects/Maple_Tree.png");
-        auto chickenTexture = std::make_shared<Graphics::Texture>("assets/textures/Animals/Chicken_Blonde_Green.png");
-        
-        // tree
-        ECS::Entity tree = _registry->CreateEntity();
-        _registry->addComponent<Components::Transform>(tree, Components::Transform{
-            .position = {500.0f, 500.0f}
-        });
-        _registry->addComponent<Components::Sprite>(tree, Components::Sprite{ 
-            .texture = treeTexture,
-            .rows = 1,
-            .columns = 5,
-            .currentColumn = 3
-        });
+        LoadAssets();
 
-        // tree
-        ECS::Entity chicken = _registry->CreateEntity();
-        _registry->addComponent<Components::Transform>(chicken, Components::Transform{
-            .position = {500.0f, 100.0f}
-        });
-        _registry->addComponent<Components::Sprite>(chicken, Components::Sprite{});
-        _registry->addComponent<Components::Animation>(chicken, Components::Animation{
-            .currentDirection = Components::direction::Up,
-            .stateTextures = {
-                {Components::state::Idle, Components::Sprite{
-                    .texture = chickenTexture,
-                    .rows = 2,
-                    .columns = 4
-                }},
-            }
-        });
-
-        // player
-        ECS::Entity player = _registry->CreateEntity();
-        _registry->addComponent<Components::Transform>(player, Components::Transform{
-            .position = {100.0f, 100.0f}
-        });
-        _registry->addComponent<Components::Sprite>(player, Components::Sprite{});
-        _registry->addComponent<Components::Animation>(player, Components::Animation{
-            .currentDirection = Components::direction::Right,
-            .stateTextures = {
-                {Components::state::Idle, Components::Sprite{
-                    .texture = idleTexture,
-                    .rows = 3,
-                    .columns = 4
-                }},
-                {Components::state::Walk, Components::Sprite{
-                    .texture = walkTexture,
-                    .rows = 3,
-                    .columns = 6
-                }}
-            }
-        });
-        _registry->addComponent<Components::PlayerInput>(player, Components::PlayerInput{});
+        // load initial scene
+        LoadInitialScene();
     }
 
     Game::~Game() {}
@@ -97,5 +48,17 @@ namespace Core {
             // get events
             _window->onUpdate();
         }
+    }
+
+    void Game::LoadAssets() {
+        _assetManager->LoadTexture("PlayerIdle", "assets/textures/Player/Idle.png");
+        _assetManager->LoadTexture("PlayerWalk", "assets/textures/Player/Walk.png");
+        _assetManager->LoadTexture("Tree", "assets/textures/Objects/Maple_Tree.png");
+        _assetManager->LoadTexture("Chicken", "assets/textures/Animals/Chicken_Blonde_Green.png");
+    }
+
+    void Game::LoadInitialScene() {
+        _currentScene = std::make_unique<GameplayScene>();
+        _currentScene->Load(*_registry, *_assetManager);
     }
 }

@@ -1,6 +1,3 @@
-#!/bin/bash
-
-# Comanda de compilare completă
 g++ ./source/main.cpp \
     ./source/Core/Game.cpp \
     ./source/Graphics/Window.cpp \
@@ -14,3 +11,4 @@ g++ ./source/main.cpp \
     ./source/Systems/MovementSystem.cpp \
     ./vendor/glad.c \
     -Iinclude -lglfw -ldl -lGL -lX11 -lpthread -o main && ./main
+
