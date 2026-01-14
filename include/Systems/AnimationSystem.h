@@ -2,14 +2,14 @@
 
 #include <ECS/Registry.h>
 
+struct GLFWwindow;
+
 namespace Systems {
     class AnimationSystem {
-    private:
-        
     public:
         AnimationSystem() = default;
         ~AnimationSystem() = default;
 
-        void update(ECS::Registry& registry, float dt);
+        void update(ECS::Registry& registry, float dt, GLFWwindow* window);
     };
 }

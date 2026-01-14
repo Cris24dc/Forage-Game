@@ -16,12 +16,8 @@ namespace Graphics {
         Texture(const std::string& filepath);
         ~Texture();
 
-        int getWidth() {
-            return _width;
-        }
-        int getHeight() {
-            return _height;
-        }
+        int getWidth() { return _width; }
+        int getHeight() { return _height; }
 
         void bind(GLenum textureUnit = GL_TEXTURE0) const;
         void unbind() const;

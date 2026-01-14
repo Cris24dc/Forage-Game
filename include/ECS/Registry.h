@@ -54,6 +54,7 @@ namespace ECS {
 
         template <typename T>
         bool hasComponent(Entity entity) {
+            if (_componentArrays.find(typeid(T)) == _componentArrays.end()) return false;
             return getComponentArray<T>().has(entity);
         }
     };

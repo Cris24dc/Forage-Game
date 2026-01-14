@@ -1,69 +1,89 @@
 #pragma once
 
 #include <Graphics/Texture.h>
+#include <Graphics/Mesh.h>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <memory>
-#include <map>
-#include <cstdint>
+#include <vector>
 
 namespace Components {
-    enum class direction {
-        Up,
-        Down,
-        Left,
-        Right
-    };
-
-    enum class state {
-        Idle,
-        Walk,
-    };
-
     struct Transform {
-        glm::vec2 position{0.0f, 0.0f};
-        glm::vec2 scale{6.0f, 6.0f};
-        float rotation{0.0f};
-        uint32_t sortingOrder{0};
+        glm::vec3 position{0.0f, 0.0f, 0.0f};
+        glm::vec3 rotation{0.0f, 0.0f, 0.0f}; 
+        glm::vec3 scale{1.0f, 1.0f, 1.0f};
+        
+        glm::mat4 getModelMatrix() const {
+            glm::mat4 model = glm::mat4(1.0f);
+            model = glm::translate(model, position);
+            model = glm::rotate(model, glm::radians(rotation.x), glm::vec3(1, 0, 0));
+            model = glm::rotate(model, glm::radians(rotation.y), glm::vec3(0, 1, 0));
+            model = glm::rotate(model, glm::radians(rotation.z), glm::vec3(0, 0, 1));
+            model = glm::scale(model, scale);
+            return model;
+        }
     };
 
-    struct Sprite {
-        std::shared_ptr<Graphics::Texture> texture{nullptr};
+    struct MeshRenderer {
+        std::shared_ptr<Graphics::Mesh> mesh;
+        std::shared_ptr<Graphics::Texture> texture;
+        std::shared_ptr<Graphics::Texture> normalMap;
+        glm::vec3 color{1.0f, 1.0f, 1.0f}; 
+        float shininess{32.0f};
+        float specularStrength{0.5f};
+        glm::vec2 tiling{1.0f, 1.0f}; 
+        bool useTexture{true};
+    };
+
+    struct BoxCollider {
+        glm::vec3 minLocal{0.0f};
+        glm::vec3 maxLocal{0.0f};
+        bool isStatic{true};
+    };
+
+    struct Camera {
+        float fov{45.0f}; 
+        float nearPlane{0.1f};
+        float farPlane{2000.0f};
+        glm::vec3 up{0.0f, 1.0f, 0.0f};
+        glm::vec3 front{0.0f, -0.5f, -1.0f}; 
+        
+        glm::mat4 getViewMatrix(const glm::vec3& position) const {
+            return glm::lookAt(position, position + front, up);
+        }
+
+        glm::mat4 getProjectionMatrix(float aspectRatio) const {
+            return glm::perspective(glm::radians(fov), aspectRatio, nearPlane, farPlane);
+        }
+    };
+
+    struct Light {
         glm::vec3 color{1.0f, 1.0f, 1.0f};
-        glm::vec2 uvScale{1.0f, 1.0f};
-        glm::vec2 uvOffset{0.0f, 0.0f};
-        bool flipX{false};
-
-        int rows{1};
-        int columns{1};
-        int currentRow{0};
-        int currentColumn{0};
-
-        void updateUVs() {
-            uvScale = glm::vec2(1.0f / columns, 1.0f / rows);
-            uvOffset = glm::vec2(currentColumn * uvScale.x, currentRow * uvScale.y);
-        }
-
-        void setSpriteSheetCell(int row, int col) {
-            currentRow = row;
-            currentColumn = col;
-            updateUVs();
-        }
-    };
-
-    struct Animation {
-        // animation sprite states
-        direction currentDirection = direction::Down;
-        state currentState = state::Idle;
-        std::map<state, Sprite> stateTextures;
-        // animation time
-        float frameDuration = 0.2f;
-        float elapsedTime = 0.0f;
-        int currentFrame = 0;
+        float intensity{1.0f};
     };
 
     struct PlayerInput {
-        float speed = 300.0f;
+        float speed = 16.0f;
+        float sprintSpeed = 26.0f;
+        float jumpForce = 35.0f;
+        float gravity = -90.0f;
+        float verticalVelocity = 0.0f;
+        bool isGrounded = true;
+        bool isSprinting = false;
+    };
+
+    struct Animator {
+        std::shared_ptr<Graphics::Mesh> idleMesh;
+        std::vector<std::shared_ptr<Graphics::Mesh>> walkFrames;
+        float frameTime = 0.0f;
+        float frameDuration = 0.09f; 
+        int currentFrameIndex = 0;
+        bool isMoving = false;
+    };
+
+    struct Projectile {
+        glm::vec3 velocity{0.0f};
+        float lifetime{0.0f};
     };
 }

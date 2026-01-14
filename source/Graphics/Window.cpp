@@ -20,6 +20,9 @@ namespace Graphics {
 
         gladLoadGL();
         glViewport(0, 0, _width, _height);
+        
+        glEnable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);
     }
 
     Window::~Window() {
@@ -36,8 +39,8 @@ namespace Graphics {
     }
 
     void Window::clear() {
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
     void Window::onUpdate() {

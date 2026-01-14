@@ -6,8 +6,6 @@ struct GLFWwindow;
 
 namespace Systems {
     class MovementSystem {
-    private:
-        
     public:
         MovementSystem() = default;
         ~MovementSystem() = default;

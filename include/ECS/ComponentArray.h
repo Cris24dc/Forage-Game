@@ -4,7 +4,6 @@
 
 #include <array>
 #include <bitset>
-#include <memory>
 
 namespace ECS {
     template <typename T>
@@ -34,7 +33,7 @@ namespace ECS {
             return _hasComponentMask[entity];
         }
 
-        void EntityDestroyed(Entity entity) {
+        void EntityDestroyed(Entity entity) override {
             if (_hasComponentMask[entity]) {
                 remove(entity);
             }

@@ -1,56 +1,59 @@
 #include <Systems/AnimationSystem.h>
-#include <ECS/Entity.h>
 #include <Components/Components.h>
 
-namespace Systems {
-    void AnimationSystem::update(ECS::Registry& registry, float dt) {
-        for (ECS::Entity e = 0; e < ECS::MaxEntities; e++) {
-            if (registry.hasComponent<Components::Sprite>(e) &&
-                registry.hasComponent<Components::Animation>(e))
-            {
-                int row, col;
-                auto& sprite = registry.getComponent<Components::Sprite>(e);
-                auto& anim = registry.getComponent<Components::Animation>(e);
+#include <GLFW/glfw3.h>
 
-                auto it = anim.stateTextures.find(anim.currentState);
-                if (it != anim.stateTextures.end()) {
-                    auto& stateSprite = it->second;
-                    if (sprite.texture != stateSprite.texture) {
-                        sprite.texture = stateSprite.texture;
-                        sprite.rows = stateSprite.rows;
-                        sprite.columns = stateSprite.columns;
+namespace Systems {
+    void AnimationSystem::update(ECS::Registry& registry, float dt, GLFWwindow* window) {
+        for (ECS::Entity e = 0; e < ECS::MaxEntities; e++) {
+            if (registry.hasComponent<Components::Animator>(e) && 
+                registry.hasComponent<Components::MeshRenderer>(e) &&
+                registry.hasComponent<Components::PlayerInput>(e)) {
+
+                auto& animator = registry.getComponent<Components::Animator>(e);
+                auto& renderer = registry.getComponent<Components::MeshRenderer>(e);
+                auto& input = registry.getComponent<Components::PlayerInput>(e);
+
+                if (!input.isGrounded) {
+                    if (animator.walkFrames.size() > 2) {
+                        renderer.mesh = animator.walkFrames[2]; 
+                    }
+                    continue; 
+                }
+
+                bool keyPressed = (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS ||
+                                   glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS ||
+                                   glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS ||
+                                   glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS);
+
+                if (keyPressed) {
+                    animator.isMoving = true;
+                    
+                    float currentFrameDuration = input.isSprinting ? 0.05f : 0.09f;
+
+                    animator.frameTime += dt;
+
+                    if (animator.frameTime >= currentFrameDuration) {
+                        animator.frameTime = 0.0f;
+                        animator.currentFrameIndex++;
+                        
+                        if (animator.currentFrameIndex >= animator.walkFrames.size()) {
+                            animator.currentFrameIndex = 0;
+                        }
+
+                        if (!animator.walkFrames.empty()) {
+                            renderer.mesh = animator.walkFrames[animator.currentFrameIndex];
+                        }
+                    }
+                } else {
+                    animator.isMoving = false;
+                    animator.frameTime = 0.0f;
+                    animator.currentFrameIndex = 0;
+                    
+                    if (animator.idleMesh) {
+                        renderer.mesh = animator.idleMesh;
                     }
                 }
-
-                anim.elapsedTime += dt;
-                if (anim.elapsedTime >= anim.frameDuration) {
-                    anim.elapsedTime -= anim.frameDuration;
-                    anim.currentFrame = (anim.currentFrame + 1) % sprite.columns;
-                }
-                
-                // set column
-                col = anim.currentFrame;
-                
-                // set row
-                sprite.flipX = false;
-                switch (anim.currentDirection) {
-                    case Components::direction::Down:
-                        row = 2;
-                        break;
-                    case Components::direction::Up:
-                        row = 1;
-                        break;
-                    case Components::direction::Right:
-                        row = 0;
-                        break;
-                    case Components::direction::Left:
-                        row = 0;
-                        sprite.flipX = true;
-                        break;
-                }
-
-                // update sprite
-                sprite.setSpriteSheetCell(row, col);
             }
         }
     }
