@@ -43,7 +43,7 @@ namespace Systems {
                     forwardDir.z = cos(angleRad);
                     forwardDir = glm::normalize(forwardDir);
 
-                    glm::vec3 spawnPos = playerTransform.position + glm::vec3(0.0f, 4.0f, 0.0f) + (forwardDir * 1.5f);
+                    glm::vec3 spawnPos = playerTransform.position + glm::vec3(0.0f, 3.0f, 0.0f) + (forwardDir * 1.5f);
                     
                     float spreadFactor = 0.8f; 
                     float spreadX = ((rand() % 100) / 100.0f - 0.5f) * spreadFactor;
